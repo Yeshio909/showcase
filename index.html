@@ -46,10 +46,11 @@ nav{display:flex;gap:4px}nav a{padding:12px;text-decoration:none;font-weight:600
 @media(max-width:760px){.hero .in{grid-template-columns:1fr;gap:0}.hero .txt{padding-block:38px 0}.star{padding-top:20px}.star img{height:390px}.hero .gear{top:auto;bottom:-250px;right:-42vw;translate:0;width:170vw}.pill{top:auto;bottom:22px;right:0}}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:32px}
 @media(min-width:760px){.items:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}}
+@media(min-width:1000px){.items:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,1fr)}.items:has(>:nth-child(5):last-child)>*{grid-column:span 2}.items:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3}}
 .item{text-decoration:none;display:block}
 .shot{height:clamp(280px,34vw,400px);border-radius:22px;background:var(--sky);display:grid;place-items:center;overflow:hidden;padding:26px}
 .shot img{max-height:100%;transition:transform .35s}.item:nth-child(even) .shot{background:var(--gold)}
-.shot img[src$=".jpg"]{border-radius:8px;box-shadow:0 14px 26px #0d2b3e4d}.shot img{min-height:0;object-fit:contain}.item:nth-child(3n) .shot{background:#bcdcf0}.item:hover img{transform:scale(1.03)}
+.shot img[src$=".jpg"]{border-radius:8px;box-shadow:0 14px 26px #0d2b3e4d}.shot img{min-height:0;object-fit:contain}.item:nth-child(3n) .shot{background:#bcdcf0}.item:nth-child(5n) .shot{background:var(--blue)}.item:hover img{transform:scale(1.03)}
 .item h3{font-size:23px;margin:18px 0 4px}.row{display:flex;justify-content:space-between;gap:14px;align-items:baseline;flex-wrap:wrap}.row b{font-weight:800;font-size:20px;color:var(--blue)}.row span{color:var(--soft)}
 .items:has(>:only-child){max-width:560px}.how .item:nth-child(odd) .shot{background:#fff}
 .how{background:var(--sky)}.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:30px;margin-top:32px}
@@ -157,7 +158,7 @@ function home() {
   document.title = "JWPTI Showcase";
   const s = list[0];
   app.innerHTML = `<section class="hero band">${gear}<div class="in"><div class="txt"><h1>Made in our workshops at JWPTI</h1>
-    <p>Chortens, signs and award plaques from the Department of Advanced Technology. See the price, choose your piece and order it on WhatsApp.</p>
+    <p>Chortens, signs, award plaques and workshop pieces, made by the departments of the institute. See the price, choose your piece and order it on WhatsApp.</p>
     <div class="cta"><a class="btn gold" href="#products">See the products</a><a class="btn line" href="#order">How to order</a></div></div>
     <a class="star" href="#${esc(s.id)}"><img src="${esc(s.photo)}" alt="${esc(s.name)}"><span class="pill">${esc(s.name)}<b>${esc(priceText(s))}</b></span></a></div></section>
   <section class="band" id="products"><div class="in"><h2>In the showcase</h2><div class="items">${list.map(card).join("")}</div></div></section>
