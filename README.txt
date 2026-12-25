@@ -10,6 +10,7 @@ Add a row to products.csv (or your Google Sheet) with a new id and put its photo
 rate_per_sqft: fill it only for custom signs. It turns on the sign designer and the price by size.
 price: leave it empty to show "Price on request".
 base_height_cm: turns on the height chooser (JW-001). weight_g is the total weight PrusaSlicer shows at that height, and rate_per_g is the charge per gram. The page works out every other height from these. Set price to weight_g x rate_per_g, for the product cards. instant_max_cm is the tallest size that shows a price.
+options: lets buyers choose a version, written as Name=price|Name=price (see JW-006). Set price to the first one.
 designer: write plaque to turn on the plaque designer. extra_photo and extra_note add a second picture.
 spin: leave it empty. JW-001 uses 24 pictures in images/JW-001-spin for the turning view.
 
