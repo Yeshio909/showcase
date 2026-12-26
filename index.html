@@ -46,7 +46,7 @@ nav{display:flex;gap:4px}nav a{padding:12px;text-decoration:none;font-weight:600
 @media(max-width:760px){.hero .in{grid-template-columns:1fr;gap:0}.hero .txt{padding-block:38px 0}.star{padding-top:20px}.star img{height:390px}.hero .gear{top:auto;bottom:-250px;right:-42vw;translate:0;width:170vw}.pill{top:auto;bottom:22px;right:0}}
 .items{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:28px;margin-top:32px}
 @media(min-width:760px){.items:has(>:nth-child(4):last-child){grid-template-columns:1fr 1fr}}
-@media(min-width:1000px){.items:has(>:nth-child(5):last-child){grid-template-columns:repeat(6,1fr)}.items:has(>:nth-child(5):last-child)>*{grid-column:span 2}.items:has(>:nth-child(5):last-child)>:nth-child(n+4){grid-column:span 3}}
+@media(min-width:1000px){.items:has(>:nth-child(5)){grid-template-columns:repeat(12,1fr)}.items:has(>:nth-child(5))>*{grid-column:span 4}.items:has(>:nth-child(5)):has(>:nth-child(3n+1):last-child)>:nth-last-child(-n+4){grid-column:span 3}.items:has(>:nth-child(5)):has(>:nth-child(3n+2):last-child)>:nth-last-child(-n+2){grid-column:span 6}}
 .item{text-decoration:none;display:block}
 .shot{height:clamp(280px,34vw,400px);border-radius:22px;background:var(--sky);display:grid;place-items:center;overflow:hidden;padding:26px}
 .shot img{max-height:100%;transition:transform .35s}.item:nth-child(even) .shot{background:var(--gold)}
@@ -107,7 +107,7 @@ const app = document.getElementById("app");
 let list = [], kept = {};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";");
 const nu = n => "Nu. " + (isNaN(+n) ? n : (+n).toLocaleString("en-IN"));
-const priceText = p => !p.rate_per_sqft && !p.price ? "Price on request" : p.rate_per_sqft ? nu(p.rate_per_sqft) + " per sq. ft" : (p.options ? "From " : "") + nu(p.price);
+const priceText = p => !p.rate_per_sqft && !p.price ? "Price on request" : p.rate_per_sqft ? nu(p.rate_per_sqft) + " per sq. ft" : (new Set((p.options || "").split("|").map(o => o.split("=")[1])).size > 1 ? "From " : "") + nu(p.price);
 const wa = m => "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(m);
 const chat = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.3-4A8.5 8.5 0 1 1 8.500 19z"/><path d="M8.500 11h7M8.500 14h4" stroke-linecap="round"/></svg>`;
 const icon = d => `<svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
@@ -185,7 +185,7 @@ function product(p) {
       <label>Width (inch)<input id="w" type="number" inputmode="decimal" min="1" step="0.5"></label><label>Height (inch)<input id="h" type="number" inputmode="decimal" min="1" step="0.5"></label></div>
       <div class="est" aria-live="polite"><span id="area"></span><b id="cost"></b></div><p class="note">The preview is a guide. We confirm the final layout and price with you.</p></div>` : ""}
     <div class="info"><h1>${esc(p.name)}</h1><div class="price" id="topprice">${esc(priceText(p))}</div><span class="tag">${esc(p.status)}</span><p>${esc(p.description)}</p>
-    ${p.options ? `<div class="maker"><h2>Choose your pieces</h2><div class="chips picks">${p.options.split("|").map(o => { const [n, c] = o.split("="); return `<button type="button" data-opt="${esc(n.trim())}" data-cost="${esc(c)}"><span>${esc(n.trim())}</span><b>${esc(nu(c))}</b></button>` }).join("")}</div><p class="note">All options include the board. We confirm the final price with you.</p></div>` : ""}
+    ${p.options ? `<div class="maker"><h2>${esc(p.options_title || "Choose an option")}</h2><div class="chips picks">${p.options.split("|").map(o => { const [n, c, img] = o.split("="); return `<button type="button" data-pic="${esc(img || "")}" data-opt="${esc(n.trim())}" data-cost="${esc(c)}"><span>${esc(n.trim())}</span><b>${esc(nu(c))}</b></button>` }).join("")}</div>${p.options_note ? `<p class="note">${esc(p.options_note)}</p>` : ""}</div>` : ""}
     ${+p.base_height_cm ? `<div class="maker"><h2>Choose your height</h2><div class="chips">${[15, 22, 30].map(c => `<button type="button" data-cm="${c}">${c} cm</button>`).join("")}</div>
       <label>Custom height (cm), from 10 to 90<input id="cm" type="number" inputmode="decimal" min="10" max="90" step="0.5"></label>
       <div class="est" aria-live="polite"><span id="dims"></span><b id="cmcost"></b></div><p class="note" id="cmnote"></p></div>` : ""}
@@ -202,7 +202,8 @@ function product(p) {
     const all = [...app.querySelectorAll("[data-opt]")];
     const pick = b => { kept["opt" + p.id] = b.dataset.opt; all.forEach(x => x.setAttribute("aria-pressed", x === b));
       $("topprice").textContent = $("barprice").textContent = nu(b.dataset.cost);
-      order(`Hello, I would like to order ${p.name} (${p.id}) with: ${b.dataset.opt}, ${nu(b.dataset.cost)}.`) };
+      order(`Hello, I would like to order ${p.name} (${p.id}): ${b.dataset.opt}, ${nu(b.dataset.cost)}.` + (/shoe size/.test(p.size) ? " My shoe size is: " : ""));
+      if (b.dataset.pic) { $("pic").src = b.dataset.pic; $("pic").alt = p.name + ", " + b.dataset.opt } };
     all.forEach(b => b.onclick = () => pick(b)); pick(all.find(b => b.dataset.opt == kept["opt" + p.id]) || all[0]);
   }
   if (+p.base_height_cm) {
